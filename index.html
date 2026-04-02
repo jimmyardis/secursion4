@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Secursion — AI-powered cybersecurity at the intersection of federal compliance expertise and credentialed security architecture.">
+<title>Secursion — Security That Thinks Recursively</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Epilogue:wght@300;400;500&family=Syne+Mono&display=swap" rel="stylesheet">
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+<style>
+:root {
+  --bg:        #030A13;
+  --surface:   #060F1C;
+  --surface2:  #0A1828;
+  --accent:    #00CFFF;
+  --accent-lo: rgba(0,207,255,0.1);
+  --text:      #D6E2F0;
+  --text-s:    rgba(214,226,240,0.52);
+  --text-m:    rgba(214,226,240,0.28);
+  --border:    rgba(0,207,255,0.12);
+  --border-s:  rgba(214,226,240,0.07);
+  --display:   'Syne', sans-serif;
+  --body:      'Epilogue', sans-serif;
+  --mono:      'Syne Mono', monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; overflow-x: hidden; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--body);
+  font-weight: 300;
+  line-height: 1.65;
+  overflow-x: hidden;
+}
+
+/* ── NAV ─────────────────────────────────────────────── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+  padding: 1.5rem 3rem;
+  display: flex; justify-content: space-between; align-items: center;
+  background: linear-gradient(to bottom, rgba(3,10,19,0.95) 55%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.nav-logo {
+  font-family: var(--display); font-weight: 800;
+  font-size: 0.95rem; letter-spacing: 0.2em; text-transform: uppercase;
+  text-decoration: none; color: var(--text);
+}
+.nav-logo em { color: var(--accent); font-style: normal; }
+.nav-links { list-style: none; display: flex; gap: 2.6rem; }
+.nav-links a {
+  font-family: var(--mono); font-size: 0.7rem;
+  letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--text-s); text-decoration: none;
+  transition: color 0.2s;
+}
+.nav-links a:hover { color: var(--accent); }
+
+/* ── HERO ────────────────────────────────────────────── */
+#hero {
+  position: relative; width: 100%; height: 100vh; min-height: 640px;
+  display: flex; align-items: flex-end; justify-content: center;
+  overflow: hidden;
+}
+#hero-canvas {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  display: block;
+}
+/* ambient glow behind object */
+.hero-glow {
+  position: absolute; top: 46%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 720px; height: 720px;
+  background: radial-gradient(ellipse, rgba(0,207,255,0.055) 0%, transparent 60%);
+  pointer-events: none; z-index: 1;
+}
+/* edge vignette */
+#hero::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 50% 46%, transparent 38%, rgba(3,10,19,0.5) 100%);
+  pointer-events: none; z-index: 1;
+}
+.hero-content {
+  position: relative; z-index: 3; text-align: center;
+  padding: 0 2rem 10vh; max-width: 880px;
+}
+.hero-eyebrow {
+  font-family: var(--mono); font-size: 0.68rem;
+  letter-spacing: 0.28em; text-transform: uppercase;
+  color: var(--accent); margin-bottom: 1.4rem;
+  opacity: 0;
+}
+.hero-h1 {
+  font-family: var(--display); font-weight: 700;
+  font-size: clamp(2.9rem, 5.8vw, 5.6rem);
+  line-height: 1.05; letter-spacing: -0.025em;
+  color: var(--text); margin-bottom: 1.7rem;
+  opacity: 0;
+}
+.hero-h1 span { color: var(--accent); }
+.hero-p {
+  font-size: 1.02rem; font-weight: 300; line-height: 1.7;
+  color: var(--text-s); max-width: 490px;
+  margin: 0 auto 2.8rem; opacity: 0;
+}
+.btn-cta {
+  display: inline-flex; align-items: center; gap: 0.7rem;
+  padding: 0.92rem 2.3rem;
+  border: 1px solid var(--accent); background: transparent;
+  color: var(--accent); font-family: var(--mono);
+  font-size: 0.77rem; letter-spacing: 0.15em; text-transform: uppercase;
+  text-decoration: none; cursor: pointer;
+  transition: background 0.22s, color 0.22s, box-shadow 0.22s;
+  opacity: 0;
+}
+.btn-cta:hover {
+  background: var(--accent); color: var(--bg);
+  box-shadow: 0 0 36px rgba(0,207,255,0.2);
+}
+.btn-cta svg {
+  width: 13px; height: 13px; stroke: currentColor; fill: none;
+  stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+  transition: transform 0.18s;
+}
+.btn-cta:hover svg { transform: translateX(4px); }
+
+/* scroll indicator */
+.scroll-cue {
+  position: absolute; bottom: 2.5rem; left: 50%;
+  transform: translateX(-50%); z-index: 3;
+  display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+  opacity: 0;
+}
+.scroll-cue-bar {
+  width: 1px; height: 46px;
+  background: linear-gradient(to bottom, var(--accent), transparent);
+  animation: cuePulse 2.4s ease-in-out infinite;
+}
+.scroll-cue-txt {
+  font-family: var(--mono); font-size: 0.58rem;
+  letter-spacing: 0.24em; text-transform: uppercase;
+  color: var(--text-m);
+}
+@keyframes cuePulse {
+  0%, 100% { opacity: 0.2; }
+  50%       { opacity: 0.7; }
+}
+
+/* ── SHARED SECTION ──────────────────────────────────── */
+section:not(#hero) {
+  padding: 7.5rem 3rem; position: relative;
+}
+.inner { max-width: 1180px; margin: 0 auto; }
+.s-label {
+  font-family: var(--mono); font-size: 0.68rem;
+  letter-spacing: 0.26em; text-transform: uppercase;
+  color: var(--accent); margin-bottom: 1.5rem;
+  display: flex; align-items: center; gap: 0.9rem;
+}
+.s-label::before {
+  content: ''; width: 26px; height: 1px; background: var(--accent);
+}
+.s-h2 {
+  font-family: var(--display); font-weight: 700;
+  font-size: clamp(2rem, 3.2vw, 3.1rem);
+  line-height: 1.1; letter-spacing: -0.022em;
+}
+.s-h2 span { color: var(--accent); }
+.section-rule {
+  position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(to right, transparent 0%, var(--border) 25%, var(--border) 75%, transparent 100%);
+}
+
+/* ── SERVICES ────────────────────────────────────────── */
+#services { background: var(--surface); }
+.svc-intro { max-width: 520px; margin-bottom: 4.5rem; }
+.svc-intro p {
+  color: var(--text-s); font-size: 1.02rem;
+  line-height: 1.72; margin-top: 1.2rem;
+}
+
+/* dot-matrix texture */
+#services, #contact {
+  background-image: radial-gradient(rgba(0,207,255,0.05) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+#services { background-color: var(--surface); }
+#contact  { background-color: var(--surface); }
+
+.svc-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  border: 1px solid var(--border-s);
+}
+.svc-card {
+  padding: 2.8rem 2.3rem;
+  border-right: 1px solid var(--border-s);
+  position: relative; overflow: hidden;
+  transition: background 0.3s;
+  background: var(--surface);
+}
+.svc-card:last-child { border-right: none; }
+/* left accent line on hover */
+.svc-card::before {
+  content: ''; position: absolute;
+  left: 0; top: 0; bottom: 0; width: 2px;
+  background: var(--accent);
+  transform: scaleY(0); transform-origin: top;
+  transition: transform 0.38s ease;
+}
+.svc-card:hover { background: var(--surface2); }
+.svc-card:hover::before { transform: scaleY(1); }
+.svc-icon { width: 36px; height: 36px; margin-bottom: 2rem; }
+.svc-icon svg {
+  width: 100%; height: 100%; stroke: var(--accent); fill: none;
+  stroke-width: 1.15; stroke-linecap: round; stroke-linejoin: round;
+}
+.svc-num {
+  font-family: var(--mono); font-size: 0.62rem;
+  letter-spacing: 0.2em; color: var(--text-m); margin-bottom: 0.65rem;
+}
+.svc-title {
+  font-family: var(--display); font-size: 1.18rem; font-weight: 600;
+  color: var(--text); margin-bottom: 0.9rem; line-height: 1.25;
+}
+.svc-desc { font-size: 0.92rem; line-height: 1.7; color: var(--text-s); }
+
+/* ── WHY ─────────────────────────────────────────────── */
+#why { background: var(--bg); }
+.why-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 6.5rem; align-items: start;
+  margin-top: 3rem;
+}
+.why-stmt {
+  font-family: var(--display); font-weight: 500;
+  font-size: clamp(1.35rem, 1.95vw, 1.82rem);
+  line-height: 1.45; color: var(--text);
+}
+.why-stmt strong { color: var(--accent); font-weight: 600; }
+.why-body {
+  font-size: 0.97rem; line-height: 1.72;
+  color: var(--text-s); margin-top: 1.8rem;
+}
+.creds { margin-top: 0; }
+.cred-row {
+  display: flex; align-items: flex-start; gap: 1.15rem;
+  padding: 1.4rem 0; border-bottom: 1px solid var(--border-s);
+}
+.cred-row:first-child { border-top: 1px solid var(--border-s); }
+.cred-dot {
+  width: 5px; height: 5px; border-radius: 50%;
+  background: var(--accent); margin-top: 0.6rem; flex-shrink: 0;
+}
+.cred-t {
+  font-family: var(--display); font-weight: 600;
+  font-size: 0.93rem; color: var(--text); margin-bottom: 0.22rem;
+}
+.cred-d { font-size: 0.85rem; line-height: 1.58; color: var(--text-s); }
+
+/* ── CONTACT ─────────────────────────────────────────── */
+#contact { background: var(--surface); }
+.contact-grid {
+  display: grid; grid-template-columns: 1fr 1.35fr;
+  gap: 6rem; align-items: start; margin-top: 3rem;
+}
+.contact-left p {
+  font-size: 1rem; color: var(--text-s); line-height: 1.72;
+  margin: 1.3rem 0 2.2rem;
+}
+.direct-link {
+  font-family: var(--mono); font-size: 0.8rem; letter-spacing: 0.1em;
+  color: var(--accent); text-decoration: none;
+  border-bottom: 1px solid var(--accent); padding-bottom: 2px;
+  transition: opacity 0.2s;
+}
+.direct-link:hover { opacity: 0.6; }
+.form-wrap { display: flex; flex-direction: column; gap: 1rem; }
+.f-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.f-group { display: flex; flex-direction: column; gap: 0.4rem; }
+.f-group label {
+  font-family: var(--mono); font-size: 0.63rem;
+  letter-spacing: 0.18em; text-transform: uppercase; color: var(--text-m);
+}
+.f-group input,
+.f-group textarea,
+.f-group select {
+  background: var(--bg); border: 1px solid var(--border-s);
+  color: var(--text); font-family: var(--body);
+  font-size: 0.93rem; font-weight: 300;
+  padding: 0.78rem 1rem; outline: none;
+  transition: border-color 0.2s; -webkit-appearance: none; appearance: none;
+}
+.f-group input:focus,
+.f-group textarea:focus,
+.f-group select:focus { border-color: rgba(0,207,255,0.45); }
+.f-group input::placeholder,
+.f-group textarea::placeholder { color: var(--text-m); }
+.f-group textarea { resize: vertical; min-height: 108px; }
+.f-group select option { background: var(--surface); }
+.btn-send {
+  align-self: flex-start; padding: 0.9rem 2.4rem;
+  background: var(--accent); border: none;
+  color: var(--bg); font-family: var(--mono);
+  font-size: 0.78rem; font-weight: 700;
+  letter-spacing: 0.15em; text-transform: uppercase;
+  cursor: pointer; transition: box-shadow 0.22s, opacity 0.18s;
+}
+.btn-send:hover { box-shadow: 0 0 32px rgba(0,207,255,0.25); opacity: 0.88; }
+
+/* ── FOOTER ──────────────────────────────────────────── */
+footer {
+  padding: 1.8rem 3rem;
+  border-top: 1px solid var(--border-s);
+  display: flex; justify-content: space-between; align-items: center;
+}
+.f-logo {
+  font-family: var(--display); font-weight: 800;
+  font-size: 0.88rem; letter-spacing: 0.18em;
+  text-transform: uppercase; color: var(--text-m);
+}
+.f-logo em { color: var(--accent); font-style: normal; }
+.f-meta {
+  font-family: var(--mono); font-size: 0.67rem;
+  letter-spacing: 0.1em; color: var(--text-m);
+}
+
+/* ── SCROLL REVEAL ───────────────────────────────────── */
+.rv {
+  opacity: 0; transform: translateY(20px);
+  transition: opacity 0.78s ease, transform 0.78s ease;
+}
+.rv.in { opacity: 1; transform: translateY(0); }
+
+/* ── RESPONSIVE ──────────────────────────────────────── */
+@media (max-width: 980px) {
+  nav { padding: 1.2rem 1.5rem; }
+  .nav-links { display: none; }
+  section:not(#hero) { padding: 5rem 1.5rem; }
+  .svc-grid { grid-template-columns: 1fr; }
+  .svc-card { border-right: none; border-bottom: 1px solid var(--border-s); }
+  .why-grid, .contact-grid { grid-template-columns: 1fr; gap: 3rem; }
+  .f-row { grid-template-columns: 1fr; }
+  footer { flex-direction: column; gap: 0.8rem; text-align: center; padding: 1.5rem; }
+}
+@media (max-width: 560px) {
+  .hero-content { padding: 0 1.5rem 6vh; }
+}
+</style>
+</head>
+<body>
+
+<!-- ─── NAV ────────────────────────────────────────────── -->
+<nav>
+  <a href="#" class="nav-logo">SECUR<em>S</em>ION</a>
+  <ul class="nav-links">
+    <li><a href="#services">Services</a></li>
+    <li><a href="#why">About</a></li>
+    <li><a href="#contact">Engage</a></li>
+  </ul>
+</nav>
+
+<!-- ─── HERO ───────────────────────────────────────────── -->
+<section id="hero">
+  <canvas id="hero-canvas"></canvas>
+  <div class="hero-glow"></div>
+  <div class="hero-content">
+    <p class="hero-eyebrow">AI-Powered Cybersecurity</p>
+    <h1 class="hero-h1">Security that thinks<br><span>recursively.</span></h1>
+    <p class="hero-p">Intelligence layered. Threats unraveled. Built at the intersection of federal compliance depth and credentialed security architecture.</p>
+    <a href="#contact" class="btn-cta">
+      Engage Secursion
+      <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+    </a>
+  </div>
+  <div class="scroll-cue">
+    <div class="scroll-cue-bar"></div>
+    <span class="scroll-cue-txt">Scroll</span>
+  </div>
+</section>
+
+<!-- ─── SERVICES ───────────────────────────────────────── -->
+<section id="services">
+  <div class="section-rule"></div>
+  <div class="inner">
+    <div class="svc-intro rv">
+      <div class="s-label">What We Do</div>
+      <h2 class="s-h2">Precision across every<br><span>attack surface.</span></h2>
+      <p>Three integrated disciplines. Each hardened by real-world federal program experience and AI-accelerated methodology.</p>
+    </div>
+    <div class="svc-grid">
+      <!-- 01 AI Security Review -->
+      <div class="svc-card rv">
+        <div class="svc-icon">
+          <svg viewBox="0 0 40 40">
+            <circle cx="20" cy="20" r="2.5"/>
+            <circle cx="7" cy="10" r="2"/>
+            <circle cx="33" cy="10" r="2"/>
+            <circle cx="7" cy="30" r="2"/>
+            <circle cx="33" cy="30" r="2"/>
+            <circle cx="20" cy="4"  r="1.5"/>
+            <line x1="20" y1="20" x2="7"  y2="10"/>
+            <line x1="20" y1="20" x2="33" y2="10"/>
+            <line x1="20" y1="20" x2="7"  y2="30"/>
+            <line x1="20" y1="20" x2="33" y2="30"/>
+            <line x1="20" y1="17.5" x2="20" y2="5.5"/>
+            <line x1="9" y1="10" x2="31" y2="10"/>
+            <line x1="9" y1="30" x2="31" y2="30"/>
+          </svg>
+        </div>
+        <div class="svc-num">01</div>
+        <h3 class="svc-title">AI Security Review</h3>
+        <p class="svc-desc">End-to-end assessment of AI architecture, model pipelines, and data exposure vectors. We understand how these systems fail — because we build them.</p>
+      </div>
+      <!-- 02 Compliance Automation -->
+      <div class="svc-card rv">
+        <div class="svc-icon">
+          <svg viewBox="0 0 40 40">
+            <rect x="4"    y="6"  width="12" height="8" rx="1"/>
+            <rect x="24"   y="6"  width="12" height="8" rx="1"/>
+            <rect x="14"   y="26" width="12" height="8" rx="1"/>
+            <line x1="16"  y1="10" x2="24" y2="10"/>
+            <line x1="21.5" y1="10" x2="21.5" y2="22"/>
+            <line x1="18.5" y1="22" x2="21.5" y2="22"/>
+            <line x1="18.5" y1="10" x2="18.5" y2="22"/>
+            <line x1="20"  y1="22" x2="20" y2="26"/>
+          </svg>
+        </div>
+        <div class="svc-num">02</div>
+        <h3 class="svc-title">Compliance Automation</h3>
+        <p class="svc-desc">Federal frameworks — NIST, FedRAMP, CMMC, FISMA — driven through AI pipelines. Audit-ready documentation without the audit-sized headcount.</p>
+      </div>
+      <!-- 03 Penetration Testing -->
+      <div class="svc-card rv">
+        <div class="svc-icon">
+          <svg viewBox="0 0 40 40">
+            <circle cx="20" cy="20" r="16"/>
+            <circle cx="20" cy="20" r="10"/>
+            <circle cx="20" cy="20" r="4"/>
+            <line x1="4"   y1="20" x2="1"  y2="20"/>
+            <line x1="36"  y1="20" x2="39" y2="20"/>
+            <line x1="20"  y1="4"  x2="20" y2="1"/>
+            <line x1="20"  y1="36" x2="20" y2="39"/>
+            <line x1="24"  y1="24" x2="27" y2="27"/>
+          </svg>
+        </div>
+        <div class="svc-num">03</div>
+        <h3 class="svc-title">Penetration Testing &amp; Reporting</h3>
+        <p class="svc-desc">Structured adversarial testing with intelligence-grade reporting. Not checkbox compliance — actual threat modeling from people who think like attackers.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── WHY SECURSION ───────────────────────────────────── -->
+<section id="why">
+  <div class="section-rule"></div>
+  <div class="inner">
+    <div class="s-label rv">Why Secursion</div>
+    <div class="why-grid">
+      <div>
+        <p class="why-stmt rv">
+          The name is a portmanteau of <strong>security</strong> and <strong>recursion</strong> — because real threats don't resolve in a single pass. We're built for the problem that repeats at every layer until it's solved.
+        </p>
+        <p class="why-body rv">
+          Co-founded by a veteran federal compliance consultant with 15+ years in HUD program management, NEPA, and disaster recovery — and a credentialed cybersecurity architect with active patents in the security domain. Two disciplines most firms treat as separate. We understand why they can't be.
+        </p>
+      </div>
+      <div class="creds rv">
+        <div class="cred-row">
+          <div class="cred-dot"></div>
+          <div>
+            <div class="cred-t">Patents Held in Security Architecture</div>
+            <div class="cred-d">Active intellectual property in security systems design — not theory, applied and defensible methodology.</div>
+          </div>
+        </div>
+        <div class="cred-row">
+          <div class="cred-dot"></div>
+          <div>
+            <div class="cred-t">15+ Years Federal Program Experience</div>
+            <div class="cred-d">HUD national TA provider, designated Subject Matter Expert, 120+ zero-findings compliance reviews across disaster recovery programs.</div>
+          </div>
+        </div>
+        <div class="cred-row">
+          <div class="cred-dot"></div>
+          <div>
+            <div class="cred-t">Production AI Architecture</div>
+            <div class="cred-d">RAG pipelines, autonomous agents, embedded AI systems — built and deployed. We assess what we build.</div>
+          </div>
+        </div>
+        <div class="cred-row">
+          <div class="cred-dot"></div>
+          <div>
+            <div class="cred-t">Service-Disabled Veteran Principals</div>
+            <div class="cred-d">SDVOSB-eligible. Cleared for the work that requires it.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── CONTACT ─────────────────────────────────────────── -->
+<section id="contact">
+  <div class="section-rule"></div>
+  <div class="inner">
+    <div class="s-label rv">Engage</div>
+    <div class="contact-grid">
+      <div class="contact-left rv">
+        <h2 class="s-h2">Ready to<br><span>engage.</span></h2>
+        <p>For federal contractors, security teams, and technical leadership who need a partner that understands both the regulatory architecture and the threat landscape.</p>
+        <a href="mailto:engage@secursion.ai" class="direct-link">engage@secursion.ai</a>
+      </div>
+      <div class="form-wrap rv">
+        <div class="f-row">
+          <div class="f-group">
+            <label>Name</label>
+            <input type="text" placeholder="Full name" autocomplete="off">
+          </div>
+          <div class="f-group">
+            <label>Organization</label>
+            <input type="text" placeholder="Company or Agency" autocomplete="off">
+          </div>
+        </div>
+        <div class="f-group">
+          <label>Email</label>
+          <input type="email" placeholder="you@organization.gov" autocomplete="off">
+        </div>
+        <div class="f-group">
+          <label>Service Area</label>
+          <select>
+            <option value="">Select a service area</option>
+            <option>AI Security Review</option>
+            <option>Compliance Automation</option>
+            <option>Penetration Testing &amp; Reporting</option>
+            <option>General Engagement</option>
+          </select>
+        </div>
+        <div class="f-group">
+          <label>Message</label>
+          <textarea placeholder="Describe your security challenge or compliance requirement..."></textarea>
+        </div>
+        <button class="btn-send" id="send-btn">Send Inquiry</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── FOOTER ──────────────────────────────────────────── -->
+<footer>
+  <div class="f-logo">SECUR<em>S</em>ION<span style="font-size:.72rem;color:var(--text-m);margin-left:.4rem">.AI</span></div>
+  <div class="f-meta">© 2025 Secursion LLC &nbsp;·&nbsp; Security That Thinks Recursively</div>
+</footer>
+
+<script>
+/* ═══════════════════════════════════════════════════════════
+   SECURSION — THREE.JS HERO ANIMATION
+   Icosahedron explodes into 20 face-fragments on load,
+   drifts in space, then reassembles. Vertex skeleton stays
+   visible throughout. Slow rotation + mouse parallax after.
+═══════════════════════════════════════════════════════════ */
+(function () {
+  const isMobile = window.innerWidth < 700;
+  const canvas   = document.getElementById('hero-canvas');
+
+  /* ── Scene & Camera ─────────────────────────────────── */
+  const scene  = new THREE.Scene();
+  const cam    = new THREE.PerspectiveCamera(52, window.innerWidth / window.innerHeight, 0.1, 120);
+  cam.position.z = 6.8;
+
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: !isMobile, alpha: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1.5 : 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setClearColor(0x000000, 0);
+
+  /* ── Lighting ───────────────────────────────────────── */
+  scene.add(new THREE.AmbientLight(0x061A2E, 1.3));
+
+  const keyLight = new THREE.DirectionalLight(0x3388BB, 0.55);
+  keyLight.position.set(5, 8, 5);
+  scene.add(keyLight);
+
+  // Primary dynamic light — orbits the object
+  const orbLight = new THREE.PointLight(0x00CFFF, 2.0, 20);
+  orbLight.position.set(3, 2, 5);
+  scene.add(orbLight);
+
+  // Rim light from behind/below — adds depth
+  const rimLight = new THREE.PointLight(0x001944, 1.0, 20);
+  rimLight.position.set(-4, -3, -3);
+  scene.add(rimLight);
+
+  /* ── Fragment Group ─────────────────────────────────── */
+  const group     = new THREE.Group();
+  const fragments = [];
+
+  // toNonIndexed() → each trio of positions is one face (20 faces × 3 verts = 60)
+  const icoBase = new THREE.IcosahedronGeometry(1.9, 0).toNonIndexed();
+  icoBase.computeVertexNormals();
+  const posAttr = icoBase.attributes.position;
+
+  for (let i = 0; i < posAttr.count; i += 3) {
+    const v0 = new THREE.Vector3().fromBufferAttribute(posAttr, i);
+    const v1 = new THREE.Vector3().fromBufferAttribute(posAttr, i + 1);
+    const v2 = new THREE.Vector3().fromBufferAttribute(posAttr, i + 2);
+
+    // Face centroid becomes the fragment's local origin
+    const centroid = v0.clone().add(v1).add(v2).divideScalar(3);
+
+    // Vertices relative to centroid (fragment local space)
+    const r0 = v0.clone().sub(centroid);
+    const r1 = v1.clone().sub(centroid);
+    const r2 = v2.clone().sub(centroid);
+
+    // Slightly inset vertices so there are micro-gaps between panels
+    const inset = 0.016;
+    r0.multiplyScalar(1 - inset);
+    r1.multiplyScalar(1 - inset);
+    r2.multiplyScalar(1 - inset);
+
+    /* Face mesh — dark, semi-transparent panel */
+    const faceGeo = new THREE.BufferGeometry();
+    faceGeo.setAttribute('position', new THREE.BufferAttribute(
+      new Float32Array([r0.x,r0.y,r0.z, r1.x,r1.y,r1.z, r2.x,r2.y,r2.z]), 3
+    ));
+    faceGeo.computeVertexNormals();
+
+    const faceMat = new THREE.MeshPhongMaterial({
+      color:       0x04111F,
+      transparent: true,
+      opacity:     0.72,
+      side:        THREE.DoubleSide,
+      shininess:   95,
+      specular:    new THREE.Color(0, 0.27, 0.36),
+    });
+    const faceMesh = new THREE.Mesh(faceGeo, faceMat);
+
+    /* Edge lines — cyan wireframe for each triangle */
+    const edgeGeo = new THREE.BufferGeometry();
+    edgeGeo.setAttribute('position', new THREE.BufferAttribute(
+      new Float32Array([
+        r0.x,r0.y,r0.z, r1.x,r1.y,r1.z,
+        r1.x,r1.y,r1.z, r2.x,r2.y,r2.z,
+        r2.x,r2.y,r2.z, r0.x,r0.y,r0.z,
+      ]), 3
+    ));
+    const edgeMat = new THREE.LineBasicMaterial({
+      color: 0x00CFFF, transparent: true, opacity: 0.9
+    });
+    const edgeLines = new THREE.LineSegments(edgeGeo, edgeMat);
+
+    /* Fragment container — pivot at centroid */
+    const frag = new THREE.Group();
+    frag.add(faceMesh);
+    frag.add(edgeLines);
+    frag.position.copy(centroid);
+
+    /* Store metadata for animation */
+    frag.userData = {
+      home: centroid.clone(),
+      dir:  centroid.clone().normalize(),
+      dist: isMobile ? (1.8 + Math.random() * 1.4) : (2.9 + Math.random() * 2.0),
+      rx:   (Math.random() - 0.5) * Math.PI * 1.5,
+      ry:   (Math.random() - 0.5) * Math.PI * 1.5,
+      rz:   (Math.random() - 0.5) * Math.PI * 0.7,
+      faceMesh,
+      edgeMat,
+    };
+
+    group.add(frag);
+    fragments.push(frag);
+  }
+
+  /* ── Vertex Node Dots ───────────────────────────────── */
+  // These 12 nodes stay put during explosion — the geometric skeleton.
+  // They feel like the binding lattice the panels detach from and return to.
+  const icoIndexed = new THREE.IcosahedronGeometry(1.9, 0);
+  const vAttr      = icoIndexed.attributes.position;
+  const dotGeo     = new THREE.SphereGeometry(0.042, 8, 8);
+  const dotMat     = new THREE.MeshBasicMaterial({ color: 0x00CFFF });
+
+  for (let i = 0; i < vAttr.count; i++) {
+    const dot = new THREE.Mesh(dotGeo, dotMat.clone());
+    dot.position.fromBufferAttribute(vAttr, i);
+    group.add(dot);
+  }
+
+  scene.add(group);
+
+  /* ── GSAP Animation Sequence ────────────────────────── */
+  const state = {
+    assembled:       false,
+    rotSpeed:        0,
+    targetRotSpeed:  0,
+  };
+
+  const N = fragments.length; // 20
+
+  function launch() {
+    const tl = gsap.timeline({
+      onComplete() {
+        state.assembled      = true;
+        state.targetRotSpeed = 0.0022;
+        revealHero();
+      }
+    });
+
+    // PHASE 1 — EXPLODE: staggered outward drift with tumble rotation
+    fragments.forEach((f, i) => {
+      const d  = f.userData;
+      const t0 = 0.25 + i * 0.042;
+
+      tl.to(f.position, {
+        x: d.dir.x * d.dist,
+        y: d.dir.y * d.dist,
+        z: d.dir.z * d.dist,
+        duration: 1.4,
+        ease: 'power2.out',
+      }, t0);
+
+      tl.to(f.rotation, {
+        x: d.rx, y: d.ry, z: d.rz,
+        duration: 1.4,
+        ease: 'power2.out',
+      }, t0);
+    });
+
+    // PHASE 2 — HOLD: fragments drift in place (last explode ends + hold duration)
+    const explodeEnd = 0.25 + (N - 1) * 0.042 + 1.4;
+    const holdDur    = 1.85;
+
+    // Subtle slow drift during hold — each fragment wanders slightly
+    fragments.forEach((f, i) => {
+      const d   = f.userData;
+      const t0  = explodeEnd + 0.1;
+      const dx  = (Math.random() - 0.5) * 0.3;
+      const dy  = (Math.random() - 0.5) * 0.3;
+      tl.to(f.position, {
+        x: d.dir.x * d.dist + dx,
+        y: d.dir.y * d.dist + dy,
+        z: d.dir.z * d.dist,
+        duration: holdDur * 0.8,
+        ease: 'sine.inOut',
+      }, t0);
+    });
+
+    // PHASE 3 — REASSEMBLE: converge back to home positions
+    const rsStart = explodeEnd + holdDur;
+    fragments.forEach((f, i) => {
+      const d  = f.userData;
+      const t0 = rsStart + i * 0.03;
+
+      tl.to(f.position, {
+        x: d.home.x, y: d.home.y, z: d.home.z,
+        duration: 1.08,
+        ease: 'power3.inOut',
+      }, t0);
+
+      tl.to(f.rotation, {
+        x: 0, y: 0, z: 0,
+        duration: 1.08,
+        ease: 'power3.inOut',
+      }, t0);
+    });
+  }
+
+  /* ── Hero Text Reveal (fires on assembly complete) ── */
+  function revealHero() {
+    const seq = [
+      { s: '.hero-eyebrow', d: 0     },
+      { s: '.hero-h1',      d: 0.13  },
+      { s: '.hero-p',       d: 0.28  },
+      { s: '.btn-cta',      d: 0.42  },
+      { s: '.scroll-cue',   d: 0.68  },
+    ];
+    seq.forEach(({ s, d }) => {
+      gsap.fromTo(s,
+        { opacity: 0, y: 14 },
+        { opacity: 1, y: 0, duration: 0.78, delay: d, ease: 'power2.out' }
+      );
+    });
+  }
+
+  launch();
+
+  /* ── Render Loop ────────────────────────────────────── */
+  let t   = 0;
+  let mx  = 0, my  = 0;
+  let tmx = 0, tmy = 0;
+
+  // Mouse parallax — only tracked, applied in loop
+  document.addEventListener('mousemove', e => {
+    tmx = (e.clientX / window.innerWidth  - 0.5) * 1.6;
+    tmy = (e.clientY / window.innerHeight - 0.5) * 1.1;
+  });
+
+  function tick() {
+    requestAnimationFrame(tick);
+    t  += 0.007;
+    mx += (tmx - mx) * 0.04;
+    my += (tmy - my) * 0.04;
+
+    // Orbiting dynamic light — creates moving specular highlights
+    orbLight.position.x = Math.cos(t * 0.55) * 5.0;
+    orbLight.position.y = Math.sin(t * 0.33) * 3.0;
+    orbLight.position.z = 4.5 + Math.sin(t * 0.48) * 1.8;
+
+    // Ease into target rotation speed (starts at 0, rises after assembly)
+    state.rotSpeed += (state.targetRotSpeed - state.rotSpeed) * 0.022;
+
+    // Group rotation — slow drift + mouse parallax
+    group.rotation.y += state.rotSpeed + mx * 0.0006;
+    group.rotation.x += state.rotSpeed * 0.30 + my * 0.0004;
+
+    // Subtle breathing pulse on face opacity after assembly
+    if (state.assembled) {
+      const pulse = 0.70 + Math.sin(t * 1.15) * 0.05;
+      fragments.forEach(f => {
+        f.userData.faceMesh.material.opacity = pulse;
+      });
+    }
+
+    renderer.render(scene, cam);
+  }
+  tick();
+
+  /* ── Resize ─────────────────────────────────────────── */
+  window.addEventListener('resize', () => {
+    cam.aspect = window.innerWidth / window.innerHeight;
+    cam.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+})();
+
+/* ═══════════════════════════════════════════════════════════
+   SCROLL REVEAL — IntersectionObserver
+═══════════════════════════════════════════════════════════ */
+const revealIO = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (!entry.isIntersecting) return;
+    const el       = entry.target;
+    const siblings = Array.from(el.closest('.inner, section') ? el.parentNode.querySelectorAll('.rv') : [el]);
+    const idx      = siblings.indexOf(el);
+    el.style.transitionDelay = Math.max(0, idx * 80) + 'ms';
+    el.classList.add('in');
+    revealIO.unobserve(el);
+  });
+}, { threshold: 0.12, rootMargin: '0px 0px -28px 0px' });
+
+document.querySelectorAll('.rv').forEach(el => revealIO.observe(el));
+
+/* ═══════════════════════════════════════════════════════════
+   FORM HANDLER
+═══════════════════════════════════════════════════════════ */
+document.getElementById('send-btn').addEventListener('click', function () {
+  const b = this;
+  b.textContent = 'Message Transmitted.';
+  b.style.background   = 'transparent';
+  b.style.color        = 'var(--accent)';
+  b.style.border       = '1px solid var(--accent)';
+  b.style.boxShadow    = '0 0 20px rgba(0,207,255,0.12)';
+  setTimeout(() => {
+    b.textContent      = 'Send Inquiry';
+    b.style.background = '';
+    b.style.color      = '';
+    b.style.border     = '';
+    b.style.boxShadow  = '';
+  }, 3500);
+});
+</script>
+</body>
+</html>
